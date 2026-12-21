@@ -129,7 +129,7 @@ attendance reports from one admin console.
 ## Database model
 
 The complete data model is specified in [docs/DATABASE.md](docs/DATABASE.md):
-entity-relationship diagram, all 11 tables with column types and defaults,
+entity-relationship diagram, all 12 tables with column types and defaults,
 keys and indexes, foreign-key delete rules, portability requirements, seed
 data, and import instructions. The executable schema lives in `database.sql`,
 `deploy/database.production.sql` and `upgrade.sql`.
@@ -196,7 +196,9 @@ environment settings — never in the repository. `.env`, `.env.*` (except
 
 - All SQL uses PDO prepared statements.
 - All output is escaped; CSRF tokens protect state-changing forms.
-- Passwords use `password_hash()` / `password_verify()` with rehashing on login.
+- Passwords use `password_hash()` / `password_verify()`. After ten failed attempts,
+  password sign-in pauses for the rest of the account's five-minute window.
+  Existing non-container installations must apply `deploy/login-limits.sql` before upgrading.
 - Sessions regenerate on sign-in and use `HttpOnly` + `SameSite=Lax` cookies
   (and `Secure` when HTTPS is detected).
 - Admin routes call `require_login('admin')`; super-admin actions add another check.

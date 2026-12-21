@@ -8,6 +8,7 @@ vendor
 *.log
 *.sql
 !deploy/bans.sql
+!deploy/login-limits.sql
 !deploy/homepage.sql
 !deploy/photos.sql
 README.md

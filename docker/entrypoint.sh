@@ -9,6 +9,7 @@ sed -ri "s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-avai
 
 if [ -n "${DB_HOST:-}" ]; then
     php -r 'require "config.php"; db()->exec(file_get_contents("deploy/bans.sql"));'
+    php -r 'require "config.php"; db()->exec(file_get_contents("deploy/login-limits.sql"));'
     php -r 'require "config.php"; db()->exec(file_get_contents("deploy/photos.sql"));'
     php bin/upgrade-roles.php
     php bin/upgrade-homepage.php

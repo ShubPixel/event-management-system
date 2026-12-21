@@ -4,11 +4,11 @@ guest_only();
 $identifier = trim(post_text('identifier'));
 if (is_post()) {
     verify_csrf();
-    $account = account_lookup($identifier, 'admin');
-    if ($account && password_verify(post_text('password'), $account['password'])) {
+    $account = password_login_account($identifier, 'admin', post_text('password'));
+    if ($account) {
         sign_in($account, '');
     }
-    $error = 'Incorrect email, roll number or password.';
+    $error = 'Sign-in failed. Check your details or try again in five minutes.';
     flash('error', $error);
 }
 $pageTitle = 'Admin login';

@@ -13,7 +13,7 @@ The executable reference files are:
 | `database.sql` | Complete schema plus a local demo administrator and sample events. |
 | `deploy/database.production.sql` | Fresh production schema plus one administrator account, no demo events. |
 | `upgrade.sql` | Migrates databases created by older versions to the current model. |
-| `deploy/bans.sql`, `deploy/homepage.sql`, `deploy/photos.sql` | Idempotent `CREATE TABLE IF NOT EXISTS` files for optional tables; run at container startup or manually. |
+| `deploy/bans.sql`, `deploy/homepage.sql`, `deploy/photos.sql`, `deploy/login-limits.sql` | Idempotent `CREATE TABLE IF NOT EXISTS` files; run at container startup or manually. |
 | `bin/reset_admin.sql` | Local demo recovery helper (resets the `ADMIN001` account to the sample password). Not for production. |
 
 If this document and the SQL files ever disagree, the SQL files are the source
@@ -56,6 +56,7 @@ events; all behaviour lives in the PHP application.
 ```mermaid
 erDiagram
     USERS ||--o| USER_BANS : "has restriction"
+    USERS ||--o| LOGIN_LIMITS : "has attempt counter"
     USERS ||--o{ PASSWORD_RESET_CODES : "requests"
     USERS ||--o| USER_PHOTOS : "uploads"
     USERS ||--o{ USER_INTERESTS : "selects"
@@ -107,6 +108,18 @@ interval replaces the row). The application restricts sign-in and check-in while
 | `user_id` | `INT UNSIGNED` | no | | Primary key; FK `fk_ban_user` → `users.id` `ON DELETE CASCADE`. |
 | `ban_start` | `BIGINT` | no | | Unix epoch seconds. |
 | `ban_end` | `BIGINT` | no | | Unix epoch seconds, must be after `ban_start`. |
+
+### `login_limits`
+
+One counter per account across devices and identifiers. Ten failed password
+attempts in a five-minute window pause password sign-in until the window ends.
+The next attempt starts a fresh window. Successful password sign-in or recovery clears the row.
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| `user_id` | `INT UNSIGNED` | no | | Primary key; references `users.id` with `ON DELETE CASCADE`. |
+| `attempts` | `TINYINT UNSIGNED` | no | | Attempts reserved in the current window, capped at 10. |
+| `window_start` | `BIGINT` | no | | Unix time in seconds, measured by the database. |
 
 ### `password_reset_codes`
 
@@ -264,6 +277,7 @@ Keys / indexes: `PRIMARY KEY (id)`, `UNIQUE (dedupe_key)`,
 |---|---|---|
 | `users` → `user_bans` | 1 : 0..1 | `CASCADE` |
 | `users` → `password_reset_codes` | 1 : many | `CASCADE` |
+| `users` → `login_limits` | 1 : 0..1 | `CASCADE` |
 | `users` → `user_photos` | 1 : 0..1 | `CASCADE` |
 | `users` → `user_interests` | 1 : many | `CASCADE` |
 | `users` → `events.created_by` | 1 : many | `RESTRICT` |

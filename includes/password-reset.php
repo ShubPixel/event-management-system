@@ -207,7 +207,9 @@ function reset_verified_password(array $state, string $password): bool
     $stmt = db()->prepare('UPDATE users SET password=? WHERE id=? AND email=? AND role=? AND password=?');
     $stmt->execute([password_hash($password, PASSWORD_DEFAULT), $state['user_id'], $state['email'],
         $state['role'], $account['password']]);
-    return $stmt->rowCount() === 1;
+    if ($stmt->rowCount() !== 1) return false;
+    clear_login_limit((int)$account['id']);
+    return true;
 }
 
 function render_email_otp(string $email, string $name, string $error = ''): void

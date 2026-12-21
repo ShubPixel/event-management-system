@@ -6,11 +6,11 @@ $next = (string)($_POST['next'] ?? $_GET['next'] ?? '');
 if (!preg_match('/^event-detail\.php\?id=\d+$/', $next)) $next = '';
 if (is_post()) {
     verify_csrf();
-    $account = account_lookup($identifier, 'user');
-    if ($account && password_verify(post_text('password'), $account['password'])) {
+    $account = password_login_account($identifier, 'user', post_text('password'));
+    if ($account) {
         sign_in($account, $next);
     }
-    $error = 'Incorrect email, roll number or password.';
+    $error = 'Sign-in failed. Check your details or try again in five minutes.';
     flash('error', $error);
 }
 $pageTitle = 'User login';

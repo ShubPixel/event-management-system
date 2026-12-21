@@ -26,6 +26,7 @@ render_header('Privacy Policy');
     <h2>Account restrictions</h2>
     <p>Administrators can set a start and end time for a temporary ban. We store the latest interval with your account to restrict sign-in and event check-in. Restrictions expire automatically. The interval is removed when an administrator lifts the ban or deletes your account.</p>
     <h2>Sessions and retention</h2>
+    <p>We count failed password attempts per account to limit repeated sign-in attempts. After ten failures, password sign-in pauses until the five-minute window ends. A successful password sign-in or reset clears the counter.</p>
     <p>We use a session cookie to keep you signed in and protect form submissions. Password reset codes expire after ten minutes. We store a hash of the code for verification. Account and event records remain in the database until removed. Copies may remain in previously exported reports or browser caches.</p>
 
     <h2>Your choices and privacy requests</h2>

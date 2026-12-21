@@ -19,6 +19,38 @@ function account_lookup(string $identifier, ?string $role): ?array
     return $stmt->fetch() ?: null;
 }
 
+// Reserve each attempt atomically before checking the password. Both login
+// identifiers share one budget, independent of cookies and server instances.
+function password_login_account(string $identifier, string $role, string $password): ?array
+{
+    $account = account_lookup($identifier, $role);
+    if (!$account || !reserve_login_attempt((int)$account['id'])) {
+        // Do comparable bcrypt work for unknown or throttled accounts.
+        password_verify($password, '$2y$10$/LJptxogFuPr0RS3CcJbJeyiATawHJzfuc3ctZ79EkXeKQRzH/18G');
+        return null;
+    }
+    if (!password_verify($password, $account['password'])) return null;
+    clear_login_limit((int)$account['id']);
+    return $account;
+}
+
+function reserve_login_attempt(int $userId): bool
+{
+    $attempt = db()->prepare('INSERT INTO login_limits (user_id, attempts, window_start)
+        VALUES (?, 1, UNIX_TIMESTAMP())
+        ON DUPLICATE KEY UPDATE
+            attempts = IF(window_start <= UNIX_TIMESTAMP() - 300, 1, LEAST(attempts + 1, 10)),
+            window_start = IF(window_start <= UNIX_TIMESTAMP() - 300, UNIX_TIMESTAMP(), window_start)');
+    $attempt->execute([$userId]);
+    // With PDO's default affected-row semantics a saturated counter stays unchanged.
+    return $attempt->rowCount() > 0;
+}
+
+function clear_login_limit(int $userId): void
+{
+    db()->prepare('DELETE FROM login_limits WHERE user_id = ?')->execute([$userId]);
+}
+
 // Called only with Google's server-side UserInfo response.
 function google_account(array $info, bool $adminOnly): array
 {

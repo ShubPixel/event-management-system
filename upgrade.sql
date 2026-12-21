@@ -136,6 +136,13 @@ CREATE TABLE IF NOT EXISTS email_outbox (
 
 -- Password reset codes (one-time passwords). Existing installations may also let
 -- includes/password-reset.php create this table automatically on first use.
+CREATE TABLE IF NOT EXISTS login_limits (
+    user_id INT UNSIGNED PRIMARY KEY,
+    attempts TINYINT UNSIGNED NOT NULL,
+    window_start BIGINT NOT NULL,
+    CONSTRAINT fk_login_limit_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS password_reset_codes (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,

@@ -44,7 +44,6 @@ schema files are in the repository root and `deploy/`.
     and `RESTRICT`
   - `utf8mb4` character sets, `ENUM`, `MEDIUMBLOB`, `TIMESTAMP` defaults and
     `CHECK` constraints
-  - Window functions (`COUNT(*) OVER ()`, used on the homepage)
   - `GET_LOCK()` for the optional email outbox worker
 - MySQL 8.0+ or MariaDB 10.3+ are the reference targets. Managed
   MySQL-compatible services work where those features are supported.
@@ -72,11 +71,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES
   ON event_management.* TO 'ems_user'@'%';
 ```
 
-The application user needs DDL privileges (`CREATE`, `ALTER`, `INDEX`,
-`REFERENCES`) because the first request and the container startup create
-optional tables/columns if they are missing. For a locked-down production
-setup, import the schema first and grant only DML privileges afterwards,
-providing migrations are applied manually.
+The container and cover image handler run `CREATE TABLE IF NOT EXISTS`.
+Keep `CREATE` and `REFERENCES` available for those checks. With an up-to-date
+schema you can withhold `ALTER` and `INDEX` from the application account and
+run future migrations separately.
 
 Choose one of the SQL files:
 
@@ -85,7 +83,7 @@ Choose one of the SQL files:
 | `deploy/database.production.sql` | **Recommended for a new deployment.** Creates the full schema and one administrator, with no demo events. Import into an empty database. |
 | `database.sql` | Local demonstration. Creates the `event_management` database, schema, a demo administrator, and three sample events. Do not use on a public site without replacing the samples. |
 | `upgrade.sql` | Upgrades a database created by an older version of this project. Back up first. |
-| `deploy/bans.sql`, `deploy/homepage.sql`, `deploy/photos.sql` | Idempotent table-creation files run by `docker/entrypoint.sh` on startup. |
+| `deploy/bans.sql`, `deploy/homepage.sql`, `deploy/photos.sql`, `deploy/login-limits.sql` | Idempotent table-creation files run by `docker/entrypoint.sh` on startup. On existing non-container installations, apply `deploy/login-limits.sql` before enabling password sign-in with this version. |
 
 Import the production schema:
 
