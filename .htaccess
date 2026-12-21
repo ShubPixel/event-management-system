@@ -1,6 +1,6 @@
 Options -Indexes
 
-<FilesMatch "(?i)^(\.env.*|config\.php|composer\.(json|lock)|Dockerfile|render\.yaml|.*\.sql|.*\.md)$">
+<FilesMatch "(?i)^(\..*|config\.php|composer\.(json|lock)|Dockerfile|render\.yaml|.*\.sql|.*\.md)$">
     Require all denied
 </FilesMatch>
 
