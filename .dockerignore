@@ -1,0 +1,14 @@
+.git
+.gitignore
+.github
+.deploy
+.env
+.env.*
+vendor
+*.log
+*.sql
+!deploy/bans.sql
+!deploy/homepage.sql
+!deploy/photos.sql
+README.md
+DEPLOYMENT.md

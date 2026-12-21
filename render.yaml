@@ -1,0 +1,30 @@
+# Optional starter blueprint for Render. The application itself is
+# host-agnostic and runs on any PHP 8.1+ / Docker host.
+#
+# Database values are intentionally left blank. Supply your own MySQL-compatible
+# database connection from the provider or server you choose. This file contains
+# no shared credentials and does not point to anyone else's database or site.
+services:
+  - type: web
+    name: event-management-system
+    runtime: docker
+    plan: free
+    healthCheckPath: /index.php
+    autoDeploy: true
+    envVars:
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        value: event_management
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_SSL_CA
+        sync: false
+      - key: MAIL_ENABLED
+        value: "0"

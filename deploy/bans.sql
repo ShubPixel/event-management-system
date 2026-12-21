@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS user_bans (
+    user_id INT UNSIGNED PRIMARY KEY,
+    ban_start BIGINT NOT NULL,
+    ban_end BIGINT NOT NULL,
+    CONSTRAINT fk_ban_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

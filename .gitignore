@@ -1,0 +1,17 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+.deploy/
+
+# Dependencies are installed inside the Docker image
+/vendor/
+
+# Runtime uploads
+/uploads/events/*
+!/uploads/events/.htaccess
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,40 @@
+Options -Indexes
+
+<FilesMatch "(?i)^(\.env.*|config\.php|composer\.(json|lock)|Dockerfile|render\.yaml|.*\.sql|.*\.md)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Best-effort opt-out for identified AI crawlers and fetchers.
+    RewriteCond %{HTTP_USER_AGENT} "(GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-User|Claude-SearchBot|PerplexityBot|Perplexity-User|Google-CloudVertexBot|Amazonbot|CCBot|Bytespider|Meta-ExternalAgent|Meta-ExternalFetcher)" [NC]
+    RewriteRule !^robots\.txt$ - [F]
+
+    # Internal files are read by PHP or the container, never by the browser.
+    RewriteRule ^(?:\.git|\.deploy|deploy|docker|vendor)(?:/|$) - [F,NC]
+
+    # Serve template files as page resources, not as standalone documents.
+    # Older browsers without Fetch Metadata normally send a referring page.
+    RewriteCond %{HTTP:Sec-Fetch-Dest} !^(style|script)$ [NC]
+    RewriteCond %{HTTP:Sec-Fetch-Dest} !^$ [OR]
+    RewriteCond %{HTTP_REFERER} ^$
+    RewriteRule ^assets/(css/[^/]+\.css|js/[^/]+\.js)$ - [F,NC]
+
+    # Reject third-party asset loads without blocking links to public pages.
+    RewriteCond %{HTTP:Sec-Fetch-Site} ^(?:cross-site|same-site)$ [NC]
+    RewriteCond %{HTTP:Sec-Fetch-Mode} !^navigate$ [NC]
+    RewriteRule ^(?:assets/|uploads/|(?:avatar|event-image)\.php$) - [F,NC]
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "(?i)\.(css|js)$">
+        Header always merge Vary "Sec-Fetch-Dest"
+        Header always merge Vary "Sec-Fetch-Site"
+        Header always set Cache-Control "private, no-cache"
+    </FilesMatch>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Content-Security-Policy "frame-ancestors 'none'"
+    Header always set Cross-Origin-Resource-Policy "same-origin"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
