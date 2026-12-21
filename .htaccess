@@ -6,6 +6,10 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Never expose Apache's built-in status or server-info handlers.
+    RewriteRule ^(?:server-status|server-info)(?:/|$) - [F,NC,L]
+
     # Best-effort opt-out for identified AI crawlers and fetchers.
     RewriteCond %{HTTP_USER_AGENT} "(GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-User|Claude-SearchBot|PerplexityBot|Perplexity-User|Google-CloudVertexBot|Amazonbot|CCBot|Bytespider|Meta-ExternalAgent|Meta-ExternalFetcher)" [NC]
     RewriteRule !^robots\.txt$ - [F]
@@ -37,4 +41,5 @@ Options -Indexes
     Header always set Content-Security-Policy "frame-ancestors 'none'"
     Header always set Cross-Origin-Resource-Policy "same-origin"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Strict-Transport-Security "max-age=31536000"
 </IfModule>

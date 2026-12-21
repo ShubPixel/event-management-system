@@ -6,11 +6,13 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends libonig-dev ca-certificates unzip \
  && rm -rf /var/lib/apt/lists/* \
  && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring \
+ && a2dismod status \
  && a2enmod headers rewrite \
  && sed -ri 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
  && sed -ri 's/^ServerTokens .*/ServerTokens Prod/' /etc/apache2/apache2.conf \
  && echo 'ServerName localhost' >> /etc/apache2/apache2.conf \
- && echo 'ServerSignature Off' >> /etc/apache2/apache2.conf
+ && echo 'ServerSignature Off' >> /etc/apache2/apache2.conf \
+ && echo 'TraceEnable Off' >> /etc/apache2/apache2.conf
 
 # Composer is used only while building the image.
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
