@@ -16,6 +16,6 @@ refresh_session_user();
 
 // Enforce completion on direct requests and existing sessions, including POST actions.
 if (logged_in() && account_field_errors(user())
-    && !in_array(basename($_SERVER['SCRIPT_FILENAME']), ['complete-profile.php', 'privacy.php', 'logout.php'], true)) {
+    && !in_array(basename($_SERVER['SCRIPT_FILENAME']), ['complete-profile.php', 'avatar.php', 'privacy.php', 'logout.php'], true)) {
     redirect('complete-profile.php');
 }

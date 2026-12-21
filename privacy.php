@@ -7,7 +7,7 @@ render_header('Privacy Policy');
     <header class="page-head">
         <span class="eyebrow">Event Management System</span>
         <h1>Privacy Policy</h1>
-        <p>Last updated December 13, 2026</p>
+        <p>Last updated December 21, 2026</p>
     </header>
     <h2>Account and event information</h2>
     <p>We store your name, roll number, college, email address, password hash and account role, plus any phone number or photo you provide. We use these details to manage access, display profiles and help you recover your account.</p>
@@ -19,8 +19,8 @@ render_header('Privacy Policy');
     <p>The app uses the Google access token during sign-in and does not save it to your profile. Your registered email remains part of your account. You can remove access in <a class="text-link" href="https://myaccount.google.com/connections">Google Account connections</a>. This does not delete your event account or registration records.</p>
 
     <h2>Who can see your information</h2>
-    <p>The public homepage may show your profile photo or initial among the community icons. These icons do not include account names or profile links. You can remove your photo in Profile.</p>
-    <p>Administrators can view account details, registrations, attendance and feedback, and export attendance reports. Event pages may publicly show the organizer’s name and photo. Anyone with a direct photo link can view that image.</p>
+    <p>Only you and signed-in administrators can view your profile photo. You can remove it in Profile. Earlier versions displayed member photos on the homepage and organizer names and photos on event pages. Copies saved by visitors may still exist.</p>
+    <p>Administrators can view account details, registrations, attendance and feedback, and export attendance reports. Public pages show event information, cover images and summary statistics.</p>
     <p>This site is hosted in the environment chosen by its operator, and application records are stored in the operator&rsquo;s own database. If email recovery or confirmations are enabled, the configured email provider processes your email address and message content to deliver the message. When your browser loads web fonts from Google Fonts, Google receives connection information such as your IP address.</p>
 
     <h2>Account restrictions</h2>

@@ -202,7 +202,7 @@ environment settings — never in the repository. `.env`, `.env.*` (except
 - Admin routes call `require_login('admin')`; super-admin actions add another check.
 - Event images are MIME-verified, size-limited, randomly named and stored as blobs
   in `event_images`, then served by `event-image.php` so they survive restarts.
-- Profile photos are validated and stored in `user_photos`, served by `avatar.php`.
+- `avatar.php` serves validated profile photos from `user_photos` only to the signed-in owner and administrators.
 - Password reset codes are hashed, single-use, expiring and rate limited.
 - `.htaccess` denies direct access to configuration, SQL, docs, `includes/`,
   `vendor/`, `bin/`, `deploy/`, `docker/` and script execution under `uploads/`.

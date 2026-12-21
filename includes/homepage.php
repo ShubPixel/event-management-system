@@ -99,15 +99,3 @@ function render_homepage_cards(array $settings, array $events): void
     }
     echo '</div>';
 }
-
-function render_homepage_members(): void
-{
-    // Only the fallback initial and opaque photo reference are needed here.
-    $members = db()->query("SELECT LEFT(TRIM(u.name),1) AS name, u.photo_path, COUNT(*) OVER () AS total
-        FROM users u LEFT JOIN user_bans b ON b.user_id=u.id
-        WHERE b.user_id IS NULL OR b.ban_start > UNIX_TIMESTAMP() OR b.ban_end <= UNIX_TIMESTAMP()
-        ORDER BY u.created_at DESC, u.id DESC LIMIT 6")->fetchAll();
-    foreach ($members as $member) echo avatar_html($member, 'avatar-chip');
-    $extra = (int)($members[0]['total'] ?? 0) - count($members);
-    if ($extra > 0) echo '<span class="avatar-chip">+' . $extra . '</span>';
-}

@@ -9,9 +9,6 @@ $highlights = homepage_events($today, $settings);
 if (isset($_GET['highlights'])) {
     header('Content-Type: text/html; charset=UTF-8');
     header('Cache-Control: no-store');
-    echo '<div class="lp-avatars">';
-    render_homepage_members();
-    echo '</div>';
     render_homepage_cards($settings, $highlights);
     exit;
 }
@@ -60,7 +57,6 @@ render_header($pageTitle);
         </div>
 
         <aside class="lp-cluster" aria-label="Programme highlights" data-highlights="<?= e(url('index.php?highlights=1')) ?>">
-            <div class="lp-avatars rv" style="--d:5" role="img" aria-label="Registered members"><?php render_homepage_members(); ?></div>
             <p class="lp-trust rv" style="--d:6"><?= $eventCount ?> <?= $eventCount === 1 ? 'event' : 'events' ?> on the programme<br><?= number_format($seatCount) ?> <?= $seatCount === 1 ? 'seat' : 'seats' ?>, one quiet system</p>
 
             <?php render_homepage_cards($settings, $highlights); ?>

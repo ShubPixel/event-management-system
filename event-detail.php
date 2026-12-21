@@ -1,7 +1,10 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-$statement = db()->prepare("SELECT e.*, u.name AS creator_name, u.photo_path AS creator_photo, (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id AND r.interest_status = 'registered') AS registered_count FROM events e JOIN users u ON u.id = e.created_by WHERE e.id = ? AND (e.status IN ('published','completed') OR ? = 'admin')");
+$statement = db()->prepare("SELECT e.id, e.title, e.category, e.description, e.venue, e.starts_at, e.ends_at,
+    e.status, e.capacity, e.image_path,
+    (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id AND r.interest_status = 'registered') AS registered_count
+    FROM events e WHERE e.id = ? AND (e.status IN ('published','completed') OR ? = 'admin')");
 $statement->execute([$id ?: 0, user()['role'] ?? 'guest']);
 $event = $statement->fetch();
 if (!$event) {
@@ -78,5 +81,5 @@ render_header($pageTitle ?? null);
         <?php endif; ?>
     </aside>
 </section>
-<section class="container detail-strip"><div class="host-block"><?= avatar_html(['name' => $event['creator_name'], 'photo_path' => $event['creator_photo']], 'avatar avatar-small') ?><div><span>Hosted by</span><strong><?= e($event['creator_name']) ?></strong></div></div><div><span>Capacity</span><strong><?= (int)$event['capacity'] ?> guests</strong></div><div><span>Event ID</span><strong>#EV<?= str_pad((string)$event['id'], 4, '0', STR_PAD_LEFT) ?></strong></div></section>
+<section class="container detail-strip"><div><span>Category</span><strong><?= e($event['category']) ?></strong></div><div><span>Capacity</span><strong><?= (int)$event['capacity'] ?> guests</strong></div><div><span>Event ID</span><strong>#EV<?= str_pad((string)$event['id'], 4, '0', STR_PAD_LEFT) ?></strong></div></section>
 <?php render_footer(); ?>

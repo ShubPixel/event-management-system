@@ -175,7 +175,7 @@
     }
   }
 
-  // Update just the icons and cards, without replaying the intro or moving focus.
+  // Update the cards without replaying the intro or moving focus.
   const cluster = hero.querySelector('[data-highlights]');
   if (cluster) {
     let loading = false;
@@ -187,19 +187,13 @@
         if (!response.ok || response.redirected) return;
         const fragment = document.createElement('template');
         fragment.innerHTML = await response.text();
-        for (const selector of ['.lp-avatars', '.lp-cards']) {
-          const current = cluster.querySelector(selector);
-          const next = fragment.content.querySelector(selector);
-          if (!next || current.contains(document.activeElement)) continue;
-          if (selector === '.lp-cards') {
-            // Rotating cards differ from their initial markup even when the feed is unchanged.
-            if (current.dataset.version === next.dataset.version) continue;
-            current.replaceWith(next);
-            if (revealed) startRotation(next);
-          } else if (current.innerHTML !== next.innerHTML) {
-            current.replaceChildren(...next.childNodes);
-          }
-        }
+        const current = cluster.querySelector('.lp-cards');
+        const next = fragment.content.querySelector('.lp-cards');
+        if (!current || !next || current.contains(document.activeElement)) return;
+        // Rotating cards differ from their initial markup even when the feed is unchanged.
+        if (current.dataset.version === next.dataset.version) return;
+        current.replaceWith(next);
+        if (revealed) startRotation(next);
       } catch {
         // Keep the last successful server render when the network is unavailable.
       } finally {

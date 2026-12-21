@@ -222,7 +222,7 @@ One profile photo per account (also used for Google profile-picture imports).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `user_id` | `INT UNSIGNED` | no | | Primary key; FK `fk_photo_user` → `users.id` `ON DELETE CASCADE`. |
-| `token` | `CHAR(32)` | no | | Unique (`UNIQUE`); 32 lowercase hex characters; public opaque reference used by `avatar.php?t=<token>`. |
+| `token` | `CHAR(32)` | no | | Unique (`UNIQUE`); 32 lowercase hex characters. `avatar.php?t=<token>` checks the viewer is the owner or an administrator. |
 | `mime` | `VARCHAR(30)` | no | | `image/jpeg`, `image/png` or `image/webp`. |
 | `content` | `MEDIUMBLOB` | no | | Raw image bytes (application limit 2 MB). |
 
@@ -286,8 +286,6 @@ If you use the provided MySQL/MariaDB DDL, the database must support:
   `TIMESTAMP` auto-update columns and `CHECK` constraints;
 - InnoDB transactions and foreign keys, including cascading deletes and
   `SET NULL` (the application relies on these for account/event deletion);
-- window functions (`COUNT(*) OVER ()` is used to build the homepage member
-  strip);
 - `GET_LOCK()` for the optional mail worker's single-runner lock;
 - `information_schema` queries used by `upgrade.sql`;
 - a `max_allowed_packet` large enough for uploaded blobs (the app limits covers
